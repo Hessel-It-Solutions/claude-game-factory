@@ -1,6 +1,6 @@
 ---
 name: gf-art-direction
-description: "Pixel art direction for the game: style exploration (style tiles in Runway), logical resolution, character and tile size, master palette, outline/light/shadow rules, Runway model choice by A/B test, and the official prompt blocks. Owns docs/02-art-direction.md, docs/palette.hex and art/_refs/. Use in W1 (exploration) and W2 (style guide) of /game-factory, or when the user wants to change the look, the palette or the pixel art scale, \"pick the art style\", \"make the palette\"."
+description: "Pixel art direction for the game: style exploration (style tiles generated through gf-imagegen), logical resolution, character and tile size, master palette, outline/light/shadow rules, image route and model choice by A/B test, and the official prompt blocks. Owns docs/02-art-direction.md, docs/palette.hex and art/_refs/. Use in W1 (exploration) and W2 (style guide) of /game-factory, or when the user wants to change the look, the palette or the pixel art scale, \"pick the art style\", \"make the palette\"."
 ---
 
 # gf-art-direction: style and visual rules
@@ -15,15 +15,15 @@ Sets the look of the game. It explores styles with style tiles, picks the logica
 
 Produces: `docs/02-art-direction.md`, `docs/palette.hex`, `art/_refs/`.
 
-Works with: gf-runway, gf-characters, gf-environments, gf-ui.
+Works with: gf-imagegen, gf-characters, gf-environments, gf-ui.
 
 ---
 
-Always read the `gf-runway` skill before generating.
+Always read the `gf-imagegen` skill before generating.
 
 ## W1: exploration (cheap)
 
-Three distinct style tiles from the concept interview. Each style tile is a single image with: the protagonist in a neutral pose, a piece of scenery, a UI element (button or health bar) and the visible palette. One prompt per direction, `count: 1`, the same model for all three (nano-banana-pro), ratio of the game's orientation.
+Three distinct style tiles from the concept interview. Each style tile is a single image with: the protagonist in a neutral pose, a piece of scenery, a UI element (button or health bar) and the visible palette. One prompt per direction, one image each, the same route for all three (Codex through `$SG gen --provider codex`), framed for the game's orientation.
 
 Suggested directions (adapt to the concept): (A) 16-bit SNES, 32px, short palette; (B) HD pixel 64px, dramatic light, medium palette; (C) painted pixel art, large portraits, scenery with a lot of depth.
 
@@ -53,17 +53,17 @@ Outline (color, selective or not), light direction, shadows (layers, dithering y
 
 Section 0 of the document is the visual bar taken from the storyboard (when it exists): character height in the frame, desaturated color, volume through light and shadow masses, continuous outline on actors, cast shadow. Section 0.1 is the detail coherence rule: no character less detailed than the scenery, and no scenery more detailed than the characters. Fonts: pixel fonts only for titles and buttons at 20 px or larger (they deform at small sizes on device); body text in a legible font.
 
-### 4. Official Runway model (A/B test)
+### 4. Official image route and model (A/B test)
 
-The same character prompt and the same scenery prompt in `nano-banana-pro`, `gpt-image-2` and `seedream-5-pro` (and any other the user wants). Run each result through `pixelize.py` at the decided logical resolution. Compare grid, palette fidelity, consistency with `@style`. Record the winner per category (character, scenery, UI, portrait) and the reason.
+The same character prompt and the same scenery prompt, with the same references, through Codex (default) and the ElevenLabs fallback models `gpt-image-2`, `flux-2-pro` and `gemini-2.5-flash-image` (and any other the user wants). Price the ElevenLabs side with `estimate_only` first. Run each result through `pixelize.py` at the decided logical resolution. Compare grid, palette fidelity, consistency with `@style`. Record the winner per category (character, scenery, UI, portrait), the fallback model for each, and the reason.
 
 ### 5. Official prompt blocks
 
-Fill the `[STYLE]`, `[FRAMING]`, `[BACKGROUND]` blocks of gf-runway with this game's values, per category: side sprite, top-down sprite (if any), portrait, tile, parallax, prop, UI, key art, storyboard. From here on, all skills copy these blocks without changing them.
+Fill the `[STYLE]`, `[FRAMING]`, `[BACKGROUND]` blocks of gf-imagegen with this game's values, per category: side sprite, top-down sprite (if any), portrait, tile, parallax, prop, UI, key art, storyboard. From here on, all skills copy these blocks without changing them.
 
 ### 6. Anchor
 
-`art/_refs/style-tile.png`: the final style tile, regenerated with the official model and the palette locked. It is the `@style` reference of every generation.
+`art/_refs/style-tile.png`: the final style tile, regenerated with the official route and the palette locked. It is the `@style` reference of every generation.
 
 ## Sprite test (allowed in pre-production)
 

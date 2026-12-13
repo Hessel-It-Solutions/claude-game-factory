@@ -1,6 +1,6 @@
 ---
 name: gf-storyboard
-description: "Game storyboard: breaks each script sequence into panels (framing, action, line, camera, duration, transition), generates the frames in pixel art in Runway with the approved characters and scenery, and assembles the board (no video: scenes become portrait + text box and sprites on the scenery). Includes the screen-flow storyboard and the first minute of gameplay. Use in W4 of /game-factory (one agent per chapter), or when the user asks for a storyboard, animatic, \"storyboard this scene\", or to visualize a scene."
+description: "Game storyboard: breaks each script sequence into panels (framing, action, line, camera, duration, transition), generates the frames in pixel art through gf-imagegen (Codex by default) with the approved characters and scenery, and assembles the board (no video: scenes become portrait + text box and sprites on the scenery). Includes the screen-flow storyboard and the first minute of gameplay. Use in W4 of /game-factory (one agent per chapter), or when the user asks for a storyboard, animatic, \"storyboard this scene\", or to visualize a scene."
 ---
 
 # gf-storyboard: storyboard
@@ -21,7 +21,11 @@ Works with: gf-narrative, gf-characters, gf-world, gf-cutscenes.
 
 > **Detail coherence guardrail:** all content follows the same art standard; no character less detailed than the scenery, and no scenery more detailed than the characters. Detail is volume (light and shadow in masses, continuous outline on actors, desaturated storyboard color), not loose pixels. Character and animal bases are cut out of the storyboard art; the AI only completes directions and animations, anchored on the cutout. Before delivering: a coherence board with the asset at game size over the real scenery, next to the approved reference character and the storyboard cutout. Full rule in `docs/02-art-direction.md` section 0.1.
 
-Inputs: `docs/05-script/chNN.md` (the sequence), sheets and bases in `docs/03-characters/` and `art/characters/*/base/`, sheets and key art in `docs/04-world/`, `docs/02-art-direction.md` (the "storyboard" prompt block). Load `gf-runway`.
+Inputs: `docs/05-script/chNN.md` (the sequence), sheets and bases in `docs/03-characters/` and `art/characters/*/base/`, sheets and key art in `docs/04-world/`, `docs/02-art-direction.md` (the "storyboard" prompt block). Load `gf-imagegen`.
+
+## Chapter plan package
+
+The storyboard of a chapter is shown to the user inside the chapter plan package (gf-gate `references/gate-gp.md`, section 4) before the chapter is produced. Write a caption for every panel (action, line, camera, transition) so it reads on its own in the HTML, and give the producer the list of frame paths in order.
 
 ## Which sequences
 
@@ -44,9 +48,9 @@ Script: docs/05-script/ch01.md#seq_03_lion · Location: loc_x · Target duration
 
 The **Implementation** column says how gf-cutscenes will do it in Godot with the assets that exist: sprites with animation X, portrait with expression Y, camera tween, shake, flash, full-screen static illustration. A panel that needs a new asset (full-screen illustration, special animation) lists the asset and its owner so it enters the content plan.
 
-## Frames (Runway)
+## Frames (gf-imagegen)
 
-- One `generate_image` per panel, in the game screen ratio, with `@style`, the base of each character present (`@hero`, `@lion`) and the location key art (`@place`).
+- One image per panel (a Codex job in `jobs.json`, see Tools; ElevenLabs `creative_generate_image` only as fallback), in the game screen ratio, with `@style`, the base of each character present (`@hero`, `@lion`) and the location key art (`@place`).
 - Storyboard art is for deciding framing and emotion: it does not need a perfect grid, but it must respect scale and palette. Light post-processing: `pixelize.py --width <logical width> --palette docs/palette.hex`.
 - A cutscene panel that becomes a **final illustration** in the game (full-screen epic moment) is marked `candidate` and redone at production quality by gf-cutscenes after G3.
 - Names: `art/storyboard/<seq_id>/NN.png`.

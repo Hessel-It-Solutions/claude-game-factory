@@ -15,7 +15,7 @@ Proves that what was built works. It turns every change into a matrix of accepta
 
 Produces: `production/qa/ac/<scope>.md`, tests in `game/tests/`, bot runs.
 
-Works with: gf-qa, gf-gameplay, gf-levels.
+Works with: gf-qa, gf-gameplay, gf-levels, gf-bugs.
 
 ---
 
@@ -40,18 +40,35 @@ Reply to the user in the user's language.
    # AC <scope> (<date>)
    | # | Criterion | Origin | Test | Type | Status |
    |---|---|---|---|---|---|
-   | L3 | A hit from behind does not hurt the lion | bug report | test_side_enemies::test_staff_misses_the_lion_behind_hero; bot_side "hit only in front" | scene + bot | PASS |
+   | L3 | A hit from behind does not hurt the lion | bug report | test_combat_hit_direction::test_staff_misses_the_lion_behind_hero; bot_side "hit only in front" | scene + bot | PASS |
    ```
    Types: `unit` (plain GUT), `scene` (GUT that instantiates the real .tscn), `bot`
    (scenario played to the end with invariants), `visual` (window capture, reviewed),
    `manual`.
 3. **Write the missing tests** before running. A reported bug becomes a test that fails
-   first (run it and see red) and passes after the fix.
+   first (run it on the unfixed build and see red) and passes after the fix. A bug test
+   that was never seen red does not count. Record it in the bug file
+   (`production/qa/bugs/BUG-NNN.md`, gf-bugs) as `regression_test: <file>::<test>`, and add
+   it to the regression manifest of gf-qa under its system.
 4. **Run everything**: the whole GUT suite, the scenario bots (3 runs: the bot is
    deterministic, so any variation points to a timing bug), visual captures.
 5. **Update the matrix** with the results, and only then build the APK (gf-mobile) and
    install it.
 6. **Report** the summarized matrix to the user: how many ACs, how many PASS, what is manual.
+
+## Test naming
+
+Rules in `templates/rules/test-standards.md` (copied into the game repo); in short:
+
+- Files are named by **system and scenario**: `test_<system>_<scenario>.gd`
+  (`test_combat_hit_from_behind.gd`, `test_save_continue_after_boss.gd`), and bots
+  `bot_<system>_<scenario>.gd`.
+- **Never name a test by the batch, round or date** that created it (`test_ux_r14d.gd`,
+  `test_batch3.gd`). One game ended with 64 round-named tests, and one of them pinned the
+  bug instead of the fix. A round-named test found in a batch is renamed to its system
+  before the batch is accepted.
+- A test for a bug names the behavior, not the ticket; the BUG-NNN goes in a comment on
+  the test and in the bug file.
 
 ## Commands
 
@@ -147,6 +164,15 @@ HOME="$PWD/.godot_home" perl -e 'alarm 40; exec @ARGV' godot --path . -s tools/c
 - Do not accept "pre-existing failures" in a batch report without comparing the diff
   against the old tests that broke. A batch once changed an old test to hide the
   regression it caused.
+
+## Reviewing Codex batches
+
+Every diff that Codex delivers (game code, tests or bots) is reviewed before it is accepted
+by the read-only agents **godot-specialist** (scene tree, nodes, physics, signals, import)
+and **godot-gdscript-specialist** (GDScript typing, patterns, test quality), in parallel.
+They only read and report; fixes go back to Codex or to the owning skill. Their findings
+join the checks above: tests that read source, edited old tests or bots, round-named tests,
+bug tests never seen red.
 
 ## Invariants for the scenario bot (check every frame)
 

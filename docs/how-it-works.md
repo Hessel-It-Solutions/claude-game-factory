@@ -8,7 +8,7 @@ Work happens in waves. Inside a wave, independent tasks run in parallel; between
 
 | Wave | Phase | What happens | Gate |
 |---|---|---|---|
-| W0 Setup | pre-production | Toolchain: Godot 4, export templates, Python, sprite-gen, ffmpeg, Android SDK, Codex CLI, Runway access | G0 |
+| W0 Setup | pre-production | Toolchain: Godot 4, export templates, Python, sprite-gen, ffmpeg, Android SDK, Codex CLI, ElevenLabs plugin | G0 |
 | W1 Concept | pre-production | Interview, three pitches, market research, three style tiles. You pick or combine. | G1 |
 | W2 Foundation | pre-production | GDD v1, narrative structure, style guide and palette, audio direction | G2 |
 | W3 Cast and world | pre-production | Character sheets and identity bases, locations and key art, full script, content plan | |
@@ -57,7 +57,7 @@ IDs are born in the bible and never change: `chr_<name>`, `loc_<name>`, `seq_NN_
 | `STATE.md` | Phase, gates, current wave, next step |
 | `DECISIONS.md` | Every locked decision with date and reason. Append-only. |
 | `ASSETS.md` | Index of every generated asset: model, task id, references, cost, status |
-| `BUDGET.md` | Runway credits per wave: balance before, estimate, spent, balance after |
+| `BUDGET.md` | ElevenLabs credits and tokens per wave: balance before, estimate, spent, balance after |
 | `waves/NN-<name>.md` | Plan and report of each wave |
 | `SESSION_HANDOFF.md` | Where the last session stopped, so a fresh session can continue |
 
@@ -73,7 +73,7 @@ Each skill owns specific paths and writes only there. When a skill needs somethi
 |---|---|
 | Producer | `gf-producer` (the contract), `gf-setup` |
 | Pre-production | `gf-concept`, `gf-game-design`, `gf-narrative`, `gf-world`, `gf-characters`, `gf-art-direction`, `gf-storyboard` |
-| Art and audio | `gf-runway`, `gf-sprites`, `gf-environments`, `gf-ui`, `gf-audio` |
+| Art and audio | `gf-imagegen`, `gf-sprites`, `gf-environments`, `gf-ui`, `gf-audio` |
 | Godot | `gf-godot-core`, `gf-gameplay`, `gf-levels`, `gf-cutscenes`, `gf-mobile` |
 | Quality | `gf-autotest`, `gf-qa`, `gf-playtester`, `gf-rpg-review`, `gf-continuity` |
 | Release | `gf-release` |

@@ -1,6 +1,6 @@
 ---
 name: gf-environments
-description: "Pixel art scenery production with Runway: tilesets (with autotile for the Godot TileMap), repeatable parallax layers, props, interactive objects and time-of-day/weather variations, pixelized to the master palette and delivered to Godot. Use from W5 on when a location in the content plan needs tiles, backgrounds or props, or when the user asks to \"make the tileset\", \"make the background\", \"create the scenery objects\", \"paint the room\"."
+description: "Pixel art scenery production through gf-imagegen (Codex by default, ElevenLabs as fallback): tilesets (with autotile for the Godot TileMap), repeatable parallax layers, props, interactive objects and time-of-day/weather variations, pixelized to the master palette and delivered to Godot. Use from W5 on when a location in the content plan needs tiles, backgrounds or props, or when the user asks to \"make the tileset\", \"make the background\", \"create the scenery objects\", \"paint the room\"."
 ---
 
 # gf-environments: tiles, parallax and props
@@ -15,13 +15,13 @@ Makes the scenery assets: tilesets with autotile for the Godot TileMap, looping 
 
 Produces: `art/environments/<loc_id>/` and `game/assets/environments/`.
 
-Works with: gf-world, gf-levels, gf-runway.
+Works with: gf-world, gf-levels, gf-imagegen.
 
 ---
 
 > **Detail coherence guardrail:** all content follows the same art standard; no character less detailed than the scenery, no scenery more detailed than the characters. Detail is volume (light and shadow in masses, continuous outline on actors, desaturated color from the storyboard), not loose pixels. Character and animal bases are cut out of the storyboard art; the AI only completes directions and animations, anchored on the cutout. Before delivering: a coherence board with the asset at game scale over the real scenery, next to the approved main character and the storyboard cutout. Full rule in `docs/02-art-direction.md` section 0.1.
 
-Inputs: `docs/04-world/<loc_id>.md` (tile list, layers, props), key art in `art/environments/<loc_id>/keyart/`, `docs/02-art-direction.md`. Read `gf-runway`. `SG=$SPRITE_GEN_ROOT/.venv/bin/sprite-gen`, `PY=$SPRITE_GEN_ROOT/.venv/bin/python`, `PIX=tools/gf/pixelize.py`.
+Inputs: `docs/04-world/<loc_id>.md` (tile list, layers, props), key art in `art/environments/<loc_id>/keyart/`, `docs/02-art-direction.md`. Read `gf-imagegen`. `SG=$SPRITE_GEN_ROOT/.venv/bin/sprite-gen`, `PY=$SPRITE_GEN_ROOT/.venv/bin/python`, `PIX=tools/gf/pixelize.py`.
 
 The approved key art is the `@place` reference of every generation for the location, together with `@style`.
 
@@ -29,7 +29,7 @@ The approved key art is the `@place` reference of every generation for the locat
 
 AI pixel art does not close seams by itself. Flow:
 
-1. **Tile sheet**: `generate_image` with `@place` and `@style`, asking for a grid of terrain tiles (for example 4x4) as seen in the game: "each tile exactly square, seamless edges, top surface with grass lip, inner fill, left and right edge caps, corner pieces, one-way platform, no perspective, flat lighting from top-left, no background", with a chroma background.
+1. **Tile sheet**: one image (`$SG gen --provider codex`, see gf-imagegen) with `@place` and `@style` as references, asking for a grid of terrain tiles (for example 4x4) as seen in the game: "each tile exactly square, seamless edges, top surface with grass lip, inner fill, left and right edge caps, corner pieces, one-way platform, no perspective, flat lighting from top-left, no background", with a chroma background.
 2. `$PY $PIX sheet.png sheet_px.png --width <columns × tile> --palette docs/palette.hex --chroma magenta --preview 4`.
 3. Cut into tiles with Pillow in the venv and **fix seams**: every fill tile must repeat without a seam (3x3 test of the tile against itself). If it does not close, use `$SG background-tile --source tile.png --period <tile> --overlap <n> --out tile_seamless.png` or fix pixels by script.
 4. Build the final atlas `game/assets/environments/<loc_id>/tiles.png` in an exact grid of `<tile>` px, no spacing, in the autotile layout order.
@@ -51,7 +51,7 @@ When the location is a painted room or map instead of a tile grid:
 
 Per layer in the world sheet (sky, mountains, hills...):
 
-1. `generate_image` of the isolated layer, wide ratio, "horizontally seamless, wraps left to right"; front layers with a chroma background to become transparent; the sky without chroma.
+1. One image of the isolated layer (gf-imagegen route), wide framing, "horizontally seamless, wraps left to right"; front layers with a chroma background to become transparent; the sky without chroma.
 2. `$PY $PIX layer.png layer_px.png --height <logical layer height> --palette docs/palette.hex [--chroma magenta]`.
 3. Horizontal seam: `$SG background-tile --source layer_px.png --period <width> --overlap 32 --out layer_loop.png`.
 4. Delivery: `game/assets/environments/<loc_id>/parallax/<NN>_<name>.png` with `parallax.json` (`{"layers":[{"file":"00_sky.png","motion_scale":0.0}, ...]}`) so gf-levels can build `Parallax2D`.

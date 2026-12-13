@@ -15,7 +15,7 @@ Implements the mechanics in Godot 4: the player (movement, combat, abilities), e
 
 Produces: `game/scenes/actors/`, `game/scripts/gameplay/`, `game/data/balance/`.
 
-Works with: gf-game-design, gf-sprites, gf-autotest.
+Works with: gf-game-design, gf-sprites, gf-autotest, gf-balance.
 
 ---
 
@@ -25,8 +25,9 @@ Inputs: `docs/01-gdd.md` (mechanics, parameters, enemies), `docs/08-content-plan
 
 1. For each GDD mechanic in the wave scope: GUT test first when the rule is verifiable (damage, cooldown, jump reaches X tiles), then the implementation.
 2. Parameters in `data/balance/<actor>.json` (speed, gravity, heights, health, damage, cooldowns), with the initial numbers from the GDD. The script reads from the Resource, never hardcodes. Confirm that something actually reads each JSON before tuning it.
-3. Each actor is a scene: `CharacterBody2D` + `AnimatedSprite2D` (SpriteFrames from the importer) + `StateMachine` + `Hitbox`/`Hurtbox` (`Area2D` on collision layers documented in `game/core/collision_layers.md`).
-4. Animation follows state: the state requests the animation; frame events (the hit lands on frame 3) through the `frame_changed` signal with a table in the balance file, not a loose timer.
+3. **Difficulty values are validated by gf-balance before any playtest.** Any change to health, damage, timing windows, telegraphs or boss patterns in `game/data/balance/*.json` goes through gf-balance (data and bot runs, `production/qa/balance/`) before a build reaches gf-playtester. Do not retune difficulty from a blind playtest report: one boss was rebalanced 6 times from blind runs whose deaths came from adb latency.
+4. Each actor is a scene: `CharacterBody2D` + `AnimatedSprite2D` (SpriteFrames from the importer) + `StateMachine` + `Hitbox`/`Hurtbox` (`Area2D` on collision layers documented in `game/core/collision_layers.md`).
+5. Animation follows state: the state requests the animation; frame events (the hit lands on frame 3) through the `frame_changed` signal with a table in the balance file, not a loose timer.
 
 ## Two controllers when the camera is hybrid
 
@@ -54,7 +55,7 @@ Inputs: `docs/01-gdd.md` (mechanics, parameters, enemies), `docs/08-content-plan
 - Vibration (`Input.vibrate_handheld`) on strong hits, with an option to turn it off.
 - Camera: `Camera2D` with smoothing and per-level limits, integer pixel position snapping, look-ahead in the movement direction. Never place the camera outside the world.
 - Touch is imprecise: generous player attack hitbox, fair player hurtbox. Do not restrict manual aim to fix an unrelated bug.
-- Latency matters when reading a blind playtest: "I hit it 13 times and the bar did not move" can be adb tap latency against a 0.8 s window, not a damage bug. Probe with a fixed reaction before touching damage.
+- Latency matters when reading a blind playtest: "I hit it 13 times and the bar did not move" can be adb tap latency against a 0.8 s window, not a damage bug. Probe with a fixed reaction before touching damage, and take any change of numbers to gf-balance.
 
 ## Enemies and bosses
 
@@ -72,6 +73,7 @@ Inputs: `docs/01-gdd.md` (mechanics, parameters, enemies), `docs/08-content-plan
 ## Verification
 
 - `gut` green; each actor's test scene runs without errors headless.
+- Changed balance JSON validated by gf-balance before the build goes to a playtest.
 - Guided manual test: GDD checklist (heights, distances) checked in the test scene, with the result in the report.
 - 60 fps in the test scene with 10 active enemies (measure with `Performance.get_monitor`).
 - Run the level bot and a windowed render before saying it is playable. If a Codex batch changed the bot to make a test pass, compare the batch bot against the baseline and validate with the original bot.

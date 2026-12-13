@@ -16,6 +16,7 @@ from .assets import assets_add, assets_check
 from .state import budget, state
 from .check import check
 from .context import context
+from .review import review
 
 CHROMA_CHOICES = ["magenta", "green", "none"]
 
@@ -51,6 +52,10 @@ def parser() -> argparse.ArgumentParser:
     x.add_argument("--scope"); x.add_argument("--json", action="store_true"); x.set_defaults(fn=check)
     x = sub.add_parser("context", help="minimal context pack for a subagent prompt")
     x.add_argument("role"); x.add_argument("--seq"); x.add_argument("--chars"); x.add_argument("--locs"); x.add_argument("--out"); x.add_argument("--json", action="store_true"); x.set_defaults(fn=context)
+    x = sub.add_parser("review", help="chapter plan package (Markdown) to one HTML page for the user")
+    x.add_argument("package", help="production/review/<id>/package.md or its folder"); x.add_argument("--out")
+    x.add_argument("--link", action="store_true", help="link images instead of embedding them")
+    x.add_argument("--strict", action="store_true", help="exit 1 when an image is missing"); x.add_argument("--json", action="store_true"); x.set_defaults(fn=review)
     return p
 
 

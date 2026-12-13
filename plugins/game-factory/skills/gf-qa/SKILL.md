@@ -15,12 +15,14 @@ Quality control for the whole game: GUT suites, headless smoke tests of every sc
 
 Produces: `game/tests/` and reports in `production/qa/`.
 
-Works with: gf-autotest, gf-playtester, gf-mobile.
+Works with: gf-autotest, gf-playtester, gf-mobile, gf-bugs, gf-gate.
 
 ---
 
-Owner of `game/tests/` and `production/qa/`. A bug found becomes an item in the report with
-an owner; gf-qa does not fix gameplay code, only tests and test tooling. Reply to the user
+Owner of `game/tests/` and `production/qa/` (except `production/qa/bugs/`, owned by gf-bugs).
+A bug found is registered through **gf-bugs** as `production/qa/bugs/BUG-NNN.md` (ID, owner,
+recurrence, regression test) and the report references it by ID; gf-qa does not fix gameplay
+code, only tests and test tooling. Reply to the user
 in the user's language. For the AC matrix and the "how" of proving each criterion, use
 gf-autotest.
 
@@ -42,7 +44,29 @@ gf-autotest.
 6. **Device**: checklist with the user (the agent has no phone): installation, touch,
    perceived fps, heat, audio with headphones, interruption by call/notification, locked
    rotation.
-7. **Blind playtest**: gf-playtester, after gf-autotest, before a chapter gate.
+7. **Blind playtest**: gf-playtester, after gf-autotest, before a chapter gate. Runs live in
+   `production/qa/playtest/<run>/` or, in older games, `production/qa/playtest-cego/<run>/`;
+   read both, and register their findings through gf-bugs.
+
+## Regression by system
+
+Regression is organized **by game system** (combat, movement, save, dialogue, HUD, boss_<id>,
+level_<id>...), never by the round or batch that created the test. Test files follow
+`test_<system>_<scenario>.gd` (rules in `templates/rules/test-standards.md`; details in
+gf-autotest).
+
+Keep a **regression manifest** in `production/qa/regression-manifest.md`: one table per
+system with the test files, bots and captures that cover it, the expected PASS count, and the
+BUG-NNN each regression test guards. A full regression run walks the manifest system by
+system and compares PASS counts with it. A new test or bot is added to the manifest in the
+same change that adds it.
+
+```markdown
+## <system>
+| Test / bot | Type | Expected PASS | Guards |
+|---|---|---|---|
+| test_combat_hit_from_behind.gd | scene | 4 | BUG-012 |
+```
 
 ## Hygiene rules
 
@@ -76,9 +100,18 @@ gf-autotest.
 ```markdown
 # QA <scope> <date>
 Result: approved for gate | blocked
-| # | Severity | Where | Steps | Expected | Got | Owner |
+| BUG | Severity | Where | Steps | Expected | Got | Owner | New / recurrence / regression |
 ```
+
+Every row is a BUG-NNN from gf-bugs; a finding without an ID does not go in the report.
 
 Severity: **blocking** (crash, impossible progress, save loss), **high** (wrong mechanic,
 performance below target), **medium**, **low**. A production gate opens only with no
 blocking and no open high items.
+
+## Gates
+
+gf-qa supplies evidence; the verdict comes from **gf-gate** (checklist and PASS / CONCERNS /
+FAIL / NOT ASSESSED, including the chapter gate GC-<n> between G4 and G5). Hand gf-gate the
+report, the regression manifest run and the list of open BUG-NNN; do not declare a gate
+approved inside gf-qa.

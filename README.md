@@ -7,7 +7,7 @@
 
 A game studio packaged as a Claude Code plugin. You bring the idea and approve each stage; the factory runs pre-production, art, audio, Godot code, tests and blind playtests until you have a pixel-art mobile game running on a phone.
 
-It is made of one producer command and 25 specialist skills, plus the tools they use. Claude Code is the producer. Codex CLI does most of the code and the sprite strips. Runway makes the identity art, key art, music and sound. Godot 4 is the engine. The skills reply in your language, and the games they make can ship in several (the first one is in English, Portuguese and Spanish).
+It is made of one producer command, 30 specialist skills and 2 reviewer agents, plus the tools they use. Claude Code is the producer. Codex CLI does most of the code and generates the art (sprite strips, identity bases, key art, scenery, UI) on the ChatGPT subscription. ElevenLabs makes the voices, music and sound, and is the paid fallback for images and the rare locomotion video. Godot 4 is the engine. The skills reply in your language, and the games they make can ship in several (the first one is in English, Portuguese and Spanish).
 
 <img src="showcase/david-rise-of-a-king/screens/den_alpha_fight.jpg" alt="David: Rise of a King, the hero fights the alpha jackal in its den, with touch controls on screen" width="100%">
 
@@ -32,7 +32,7 @@ More screenshots, animations, the blind playtest flipbook, music and sound effec
 
 ## What a session looks like
 
-An abridged example. The numbers come from the David project: wave W3 (cast and world for the pilot chapters) and blind playtest round 13.
+An abridged example. The numbers come from the David project: wave W3 (cast and world for the pilot chapters) and blind playtest round 13. David was made with Runway credits; the factory now generates images on Codex and spends ElevenLabs credits only on the fallback, video and audio, with the same 300-credit approval threshold.
 
 ```text
 > /game-factory:game-factory next
@@ -73,11 +73,11 @@ Approve?
 | [Claude Code](https://claude.com/claude-code) | runs the producer and the skills | yes (or another agent, see below) |
 | [Godot 4](https://godotengine.org) with export templates | the game | yes |
 | Python 3.11+, ffmpeg | the tools | yes |
-| [Codex CLI](https://github.com/openai/codex) with a ChatGPT plan | code and sprite strips without spending Claude tokens | strongly recommended |
-| [Runway](https://runwayml.com) connected as an MCP server | identity art, key art, music, SFX, voice | recommended |
+| [Codex CLI](https://github.com/openai/codex) with a ChatGPT plan | code, sprite strips and image generation (identity art, key art, storyboard, scenery, UI) without spending Claude tokens or credits | strongly recommended |
+| [ElevenLabs](https://elevenlabs.io) plugin ([install guide](https://github.com/elevenlabs/plugin/blob/main/INSTALL.md)) | voice, music, SFX; image fallback and locomotion video | recommended |
 | Android SDK, JDK 17, an emulator | builds and blind playtests | from the vertical slice on |
 
-Cost is real. Pre-production plus chapter 1 of the first game used about 3,200 Runway credits, plus a large share of Claude and Codex quota. The producer shows an estimate in credits and tokens before every wave and waits for approval above the threshold. You can run pre-production up to gate G2 with Claude alone.
+Cost is real. Pre-production plus chapter 1 of the first game used about 3,200 Runway credits (before images moved to Codex), plus a large share of Claude and Codex quota. The producer shows an estimate in ElevenLabs credits, Claude tokens and Codex quota before every wave and waits for approval above the threshold. You can run pre-production up to gate G2 with Claude alone.
 
 ## Quick start
 
@@ -108,7 +108,7 @@ The skills are also listed on [skills.sh](https://skills.sh/Hessel-It-Solutions/
 npx skills add Hessel-It-Solutions/claude-game-factory
 ```
 
-This installs the 25 skills without the producer command. Ask in plain words instead, for example "start a new game called my_game with the game factory", then "plan the next wave". The `gf-setup` skill downloads the tools and templates from this repository during W0.
+This installs the 30 skills without the producer command. Ask in plain words instead, for example "start a new game called my_game with the game factory", then "plan the next wave". The `gf-setup` skill downloads the tools and templates from this repository during W0.
 
 The full walkthrough, with every command, is in [docs/getting-started.md](docs/getting-started.md).
 
@@ -133,14 +133,14 @@ Inside each wave the work is split by who does it best:
 ```mermaid
 flowchart LR
   You((You)) <-->|interview, choices, gate approvals| Claude[Claude Code<br/>producer: plans, reviews, measures, integrates]
-  Claude -->|briefs with acceptance criteria| Codex[Codex CLI<br/>code, tests, sprite strips, playtests]
-  Claude -->|prompts with reference images| Runway[Runway MCP<br/>identity art, key art, music, SFX, voice]
-  Codex -->|diffs, test numbers, captures| Claude
-  Runway -->|assets| Claude
+  Claude -->|briefs with acceptance criteria| Codex[Codex CLI<br/>code, tests, images, sprite strips, playtests]
+  Claude -->|prompts, reference images| ElevenLabs[ElevenLabs MCP<br/>music, SFX, voice, image fallback]
+  Codex -->|diffs, test numbers, captures, images| Claude
+  ElevenLabs -->|assets| Claude
   Claude --> Godot[Godot 4 project<br/>GUT, scenario bot, Android build]
 ```
 
-Each skill owns specific files and writes only there, so several agents can work in parallel without conflicts. Every generated asset is registered with its prompt, model, task id and cost. Every visual delivery is compared side by side with its storyboard frame at game scale, and redone if it falls short.
+Each skill owns specific files and writes only there, so several agents can work in parallel without conflicts. Every generated asset is registered with its prompt, provider, model, result id and cost. Every visual delivery is compared side by side with its storyboard frame at game scale, and redone if it falls short.
 
 Details: [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -150,9 +150,11 @@ Details: [docs/how-it-works.md](docs/how-it-works.md).
 |---|---|
 | Producer | `gf-producer`, `gf-setup` |
 | Pre-production | `gf-concept`, `gf-game-design`, `gf-narrative`, `gf-world`, `gf-characters`, `gf-art-direction`, `gf-storyboard` |
-| Art and audio | `gf-runway`, `gf-sprites`, `gf-environments`, `gf-ui`, `gf-audio` |
+| Art and audio | `gf-imagegen`, `gf-sprites`, `gf-environments`, `gf-ui`, `gf-audio` (ElevenLabs) |
 | Godot | `gf-godot-core`, `gf-gameplay`, `gf-levels`, `gf-cutscenes`, `gf-mobile` |
-| Quality | `gf-autotest`, `gf-qa`, `gf-playtester`, `gf-rpg-review`, `gf-continuity` |
+| Quality | `gf-autotest`, `gf-qa`, `gf-playtester`, `gf-rpg-review`, `gf-continuity`, `gf-bugs`, `gf-balance` |
+| Scope and gates | `gf-gate`, `gf-cut`, `gf-retro` |
+| Reviewer agents | `godot-specialist`, `godot-gdscript-specialist` (read-only review of Codex diffs) |
 | Release | `gf-release` |
 
 ### The tools
@@ -165,9 +167,9 @@ Details: [docs/how-it-works.md](docs/how-it-works.md).
 | `tools/playtest/` | Blind playtest kit for the Android emulator: screenshot, input bursts, tester prompt, journal format |
 | `game/tools/*.gd` | Collision dump, windowed scene capture, input-only scenario bot template |
 
-## Claude Code, Codex and Runway together
+## Claude Code, Codex and ElevenLabs together
 
-The short version: Claude plans, reviews and integrates; Codex executes; Runway generates art and audio. Every wave shows an estimate of Runway credits, Claude tokens and Codex tokens before it runs.
+The short version: Claude plans, reviews and integrates; Codex executes and generates the art; ElevenLabs generates audio and covers the image fallback. Every wave shows an estimate of ElevenLabs credits, Claude tokens and Codex quota before it runs.
 
 The long version, including everything Codex got wrong and the checklist we use to catch it, is in [docs/ai-stack.md](docs/ai-stack.md).
 
@@ -182,9 +184,11 @@ Making a real game with this surfaced a long list of traps: AI-redrawn character
 skills.sh.json                    sections of the skills.sh page
 plugins/game-factory/             the plugin
   commands/game-factory.md        the producer command
-  skills/gf-*/SKILL.md            the 25 skills
+  skills/gf-*/SKILL.md            the 30 skills
+  agents/                         Godot reviewer agents
+  vendor/ccgs/                    upstream files from Claude Code Game Studios that the gate, cut, bug, retro and balance skills adapt
   tools/                          tools copied into each game at W0
-  templates/                      STATE, DECISIONS, BUDGET, ASSETS, wave plan, Codex brief, handoff
+  templates/                      STATE, DECISIONS, BUDGET, ASSETS, wave plan, Codex brief, handoff, project rules
 docs/                             guides and lessons learned
 showcase/david-rise-of-a-king/    screenshots, GIFs and audio from the first game (all rights reserved)
 ```
@@ -195,7 +199,7 @@ Early (0.1.x), extracted from one real project. Expect rough edges.
 
 - Tested on macOS (Apple Silicon) with Godot 4.7 and Android.
 - Opinionated toward 2D pixel art, top-down, mobile, Godot 4.
-- Runway and Codex are optional, but without them a lot of the art and code work falls back to Claude, which costs more tokens.
+- Codex and ElevenLabs are optional, but without them a lot of the art and code work falls back to Claude, which costs more tokens, and the game has no generated audio.
 
 Next, and good places to start contributing:
 
@@ -205,7 +209,7 @@ Next, and good places to start contributing:
 - [Turn lessons learned into automated checks](https://github.com/Hessel-It-Solutions/claude-game-factory/issues/7) (good first issue)
 - [A small example game with MIT assets](https://github.com/Hessel-It-Solutions/claude-game-factory/issues/8)
 - [Side-scroller and other genres](https://github.com/Hessel-It-Solutions/claude-game-factory/issues/9)
-- [Other art and audio providers besides Runway](https://github.com/Hessel-It-Solutions/claude-game-factory/issues/10)
+- [Other art and audio providers](https://github.com/Hessel-It-Solutions/claude-game-factory/issues/10)
 
 All open items are on the [roadmap label](https://github.com/Hessel-It-Solutions/claude-game-factory/issues?q=is%3Aissue+is%3Aopen+label%3Aroadmap).
 
@@ -217,7 +221,8 @@ Contributions are welcome, especially lessons from your own game, support for ot
 
 - [Godot Engine](https://godotengine.org) and [GUT](https://github.com/bitwes/Gut) for the game and its tests.
 - [sprite-gen](https://github.com/aldegad/sprite-gen) by aldegad, which generates and extracts the sprite strips.
-- [Claude Code](https://claude.com/claude-code), [Codex CLI](https://github.com/openai/codex) and [Runway](https://runwayml.com).
+- [Claude Code](https://claude.com/claude-code), [Codex CLI](https://github.com/openai/codex) and [ElevenLabs](https://elevenlabs.io). The first game's art and audio also used [Runway](https://runwayml.com).
+- [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) by Donchitos (MIT): the gate checks, scope cuts, bug register, retrospective, balance check, project rules and Godot reviewer agents are adapted from it (originals in `plugins/game-factory/vendor/ccgs/`).
 - The first game uses the [Inter](https://rsms.me/inter/) and [Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans) fonts (SIL Open Font License).
 
 ## License

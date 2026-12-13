@@ -1,6 +1,6 @@
 ---
 description: Pixel art mobile game factory. Reads the production state, plans the next wave and dispatches the gf-* skills in parallel subagents, with approval gates between pre-production and production.
-argument-hint: "[status | next | new <name> | wave <id> | gate <G#> | tweak <request> | chapter <chNN>]"
+argument-hint: "[status | next | new <name> | wave <id> | gate <G#|GP-n|GC-n> | tweak <request> | plan <chNN> | chapter <chNN> | cut <scope> | bugs | retro <scope>]"
 ---
 
 # /game-factory:game-factory
@@ -15,7 +15,8 @@ Reply in the user's language.
 
 - Does `production/STATE.md` exist? If not, and the argument is not `new`, ask for the game name and treat it as `new <name>`.
 - Read STATE.md, BIBLE.md, BUDGET.md and the last wave report.
-- Check the Runway balance with the Runway MCP `whoami` tool (exposed as `mcp__claude_ai_Runaway__whoami` when Runway is connected through claude.ai).
+- Check the ElevenLabs credit balance: from the ElevenLabs MCP when it exposes an account tool, otherwise ask the user to read it on the ElevenLabs dashboard. Check that Codex is logged in (`codex login status`), since it generates the art.
+- If STATE.md is older than the last commit (`git log -1`), it is stale: reconcile it with the handoff and the git log before anything else (gf-retro, state hygiene).
 
 ## 2. Interpret the argument
 
@@ -25,20 +26,24 @@ Reply in the user's language.
 | `next` | Plan and run the next wave on the map (steps 3 to 6). |
 | `new <name>` | Create the game structure (gf-producer, "New game") and go on to W0. |
 | `wave <id>` | Run a specific wave. Refuse a production wave if G3 is not approved. |
-| `gate <G#>` | Present the gate review package and ask the user for a decision. |
+| `gate <G#\|GC-n>` | Run gf-gate (checklist and verdict in `production/gates/`), present the package and ask the user for a decision. |
 | `tweak <request>` | Correction mini-wave: find the skills that own the affected files and dispatch only them. |
-| `chapter <chNN>` | Content loop for one chapter (W8+): assets, integration, QA. |
+| `plan <chNN>` | Build the chapter plan package (gf-gate `references/gate-gp.md`): `production/review/chNN/package.md`, storyboard frames included, rendered with `tools/gf/gf.sh review`; run gf-gate GP-n and present the HTML for approval. |
+| `chapter <chNN>` | Content loop for one chapter (W8+): refuse if GP-n is not approved. Assets, integration, QA, close (gf-cut, gf-retro, gf-gate GC-n), then build the next chapter's plan package and stop. At most 3 blind playtest rounds. |
+| `cut <scope>` | Run gf-cut: what to cut, defer or swap, and the frozen polish list. |
+| `bugs` | Run gf-bugs: triage new findings into the register and show hot spots and regressions. |
+| `retro <scope>` | Run gf-retro: retrospective, real cost, tech debt, state hygiene. |
 
 ## 3. Plan the wave
 
 Write `production/waves/NN-<name>.md` with:
 
 - the wave goal and the gate it feeds;
-- tasks: skill, deliverables, owned paths, dependencies, Runway budget, model;
+- tasks: skill, deliverables, owned paths, dependencies, ElevenLabs budget (Codex generation: quota only), model;
 - what runs in the main session (conversation with the user), what runs in a subagent and what goes to Codex;
-- total estimate of Runway credits, Claude tokens and Codex tokens.
+- total estimate of ElevenLabs credits, Claude tokens and Codex quota.
 
-Show the plan to the user in a few lines, with the cost per item. Ask for approval when the wave goes over 300 credits, includes batch video, or is the first production wave. In the other cases, proceed (still show the estimate).
+Show the plan to the user in a few lines, with the cost per item. Ask for approval when the wave goes over 300 ElevenLabs credits, includes any video, or is the first production wave. In the other cases, proceed (still show the estimate).
 
 ## 4. Execute
 
@@ -73,4 +78,6 @@ If the user says "stop" or "stop everything", follow the stop rule in gf-produce
 
 ## Gates at a glance
 
-G0 setup · G1 concept · G2 foundation (GDD v1, narrative structure, art direction, audio direction) · **G3 full Bible, unlocks production** · G4 vertical slice on a phone · G5 full content · G6 release candidate.
+G0 setup · G1 concept · G2 foundation (GDD v1, narrative structure, art direction, audio direction) · **G3 full Bible, unlocks production** · G4 vertical slice on a phone · GP-n chapter n plan approved (HTML package) · GC-n chapter n closed (one per chapter) · G5 full content · G6 release candidate.
+
+Every gate is checked by gf-gate before it reaches the user. Anything nobody ran is NOT ASSESSED, never PASS.

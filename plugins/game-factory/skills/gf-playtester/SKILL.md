@@ -15,7 +15,7 @@ A blind tester. It plays the build on the Android emulator like a person who has
 
 Produces: `production/qa/playtest/<run>/` with diary, lessons and report.
 
-Works with: gf-qa, gf-rpg-review, gf-ui.
+Works with: gf-qa, gf-rpg-review, gf-ui, gf-bugs, gf-cut, gf-balance.
 
 ---
 
@@ -133,6 +133,34 @@ this method (it is in the prompt template):
 - After the report: validate it against the code and bring back what is still missing with a
   proposal and a cost.
 
+### Exit criterion (per chapter)
+
+Rounds without an exit criterion never end (one game ran 17 UX rounds and 20 blind
+playtests on its first chapter in 14 days). The rule:
+
+- **At most 3 rounds of fixes per chapter.**
+- The chapter **passes** when **2 fresh testers in a row** finish it with 0 blocking, 0 high
+  and no stretch stuck for more than 5 minutes.
+- Everything else (medium, low, [LIKED] ideas) goes to the frozen polish list through
+  **gf-cut**, not to another round.
+- If the 3rd round does not pass, **stop**. Do not open a 4th round: call gf-cut with the user
+  to cut scope or accept the list, then decide.
+
+### What the blind test measures
+
+The blind tester judges **reading, orientation and understanding**: did the player know
+what to do, where to go and what the screen said. It is **not a source of difficulty
+numbers**. Deaths caused by the agent's adb latency do not count, and a boss that kills the
+tester 9 times says nothing about the boss's health or damage. Difficulty is tuned by
+**gf-balance** (data and bot), never by a blind playtest report.
+
+### Findings become bugs
+
+Every friction point the main session accepts becomes a bug through **gf-bugs**
+(`production/qa/bugs/BUG-NNN.md`). The triage of the report references the BUG-NNN of each
+item, and a finding seen in an earlier run reuses its ID (recurrence), instead of a new
+unnamed line.
+
 ## What to write
 
 Diary `production/qa/playtest/<run>/diary.md`, one line per relevant decision (not per touch):
@@ -162,12 +190,14 @@ Also `lessons.md` and `arsenal.md` as described above.
 4. What worked.
 5. Controls. 6. Reading the screen and language (list all text in the wrong language).
 7. Orientation (the player must never be left without knowing where to go). 8. Pace and
-difficulty. 9. Feedback. 10. Top 10 improvements with screens.
+difficulty as felt (no tuning numbers; see gf-balance). 9. Feedback. 10. Top 10
+improvements with screens.
 
 Per attempt on a section, say whether the game taught the player or it was trial and error.
 
 The main session then reads the report, cross-checks it with the design (now it may read
 code and docs), tags the owning skill of each item (gf-levels, gf-ui, gf-narrative,
-gf-gameplay) and takes it to the user. Restore the user's save if their AVD was used. If
-the user starts working on the machine and the load rises, stop the tester, restore the
-save, shut the emulator down and keep the state for resuming.
+gf-gameplay), registers each accepted item in gf-bugs (BUG-NNN) and takes it to the user.
+Items about difficulty go to gf-balance, not to the fix round. Restore the user's save if
+their AVD was used. If the user starts working on the machine and the load rises, stop the
+tester, restore the save, shut the emulator down and keep the state for resuming.

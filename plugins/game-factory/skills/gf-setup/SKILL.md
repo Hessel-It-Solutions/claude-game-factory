@@ -1,11 +1,11 @@
 ---
 name: gf-setup
-description: "Prepares and verifies the game factory toolchain (Godot 4 + export templates, Python 3.11+, sprite-gen in a venv, ffmpeg/img2webp, Android SDK/JDK, Xcode, Codex CLI, Runway MCP access) and vendors the factory tools into the game repo (tools/gf, tools/codex, tools/playtest, game/tools). Use in W0 of every new game, when a build or sprite-gen fails because of the environment, or when the user asks to \"set up the environment\", \"install godot\", \"install sprite-gen\", \"vendor the factory tools\"."
+description: "Prepares and verifies the game factory toolchain (Godot 4 + export templates, Python 3.11+, sprite-gen in a venv, ffmpeg/img2webp, Android SDK/JDK, Xcode, Codex CLI, ElevenLabs plugin) and vendors the factory tools into the game repo (tools/gf, tools/codex, tools/playtest, game/tools). Use in W0 of every new game, when a build or sprite-gen fails because of the environment, or when the user asks to \"set up the environment\", \"install godot\", \"install sprite-gen\", \"vendor the factory tools\"."
 ---
 
 # gf-setup: toolchain
 
-Installs and checks everything the factory needs on your machine: Godot 4 with export templates, Python, sprite-gen, ffmpeg, the Android SDK and JDK, Codex CLI and the Runway connection. Then it copies the factory tools into your game repo so the other skills can call them. Part of the [game factory](https://github.com/Hessel-It-Solutions/claude-game-factory), a set of skills that make pixel-art mobile games with Godot 4.
+Installs and checks everything the factory needs on your machine: Godot 4 with export templates, Python, sprite-gen, ffmpeg, the Android SDK and JDK, Codex CLI and the ElevenLabs plugin. Then it copies the factory tools into your game repo so the other skills can call them. Part of the [game factory](https://github.com/Hessel-It-Solutions/claude-game-factory), a set of skills that make pixel-art mobile games with Godot 4.
 
 ## When to use
 
@@ -37,8 +37,7 @@ The instructions target macOS first. Linux and Windows differences are noted whe
 | Debug keystore | Godot creates its own in `~/Library/Application Support/Godot/keystores/` the first time the editor opens (`godot --headless -e --quit --path <proj>`); otherwise `~/.android/debug.keystore` | `keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US"` |
 | Android emulator (AVD) | `$ANDROID_HOME/emulator/emulator -list-avds` | create one with `avdmanager` (arm64 image on Apple Silicon). Set `hw.gpu.mode=host` and `hw.keyboard=yes` in the AVD `config.ini`; with `hw.gpu.enabled=no` it falls back to software rendering (SwiftShader), shader compilation takes minutes and the game looks frozen. Confirm the real GPU name in the emulator log |
 | Xcode (iOS) | `xcodebuild -version` | App Store; only needed in WF, or if the user wants to test on an iPhone earlier |
-| Runway MCP | the Runway `whoami` tool authenticated (`mcp__claude_ai_Runaway__whoami` when connected through claude.ai); note credits and models | reconnect the MCP in the client |
-| Codex CLI (sprite provider, code engine) | `codex --version` (recent enough for native alpha in sprite-gen) and `codex login status` = "Logged in using ChatGPT" | update by the same method you installed it; `codex login` is interactive: ask the user to run `! codex login` |
+| Codex CLI (image provider, code engine) | `codex --version` (recent enough for native alpha in sprite-gen) and `codex login status` = "Logged in using ChatGPT" | update by the same method you installed it; `codex login` is interactive: ask the user to run `! codex login` |
 | git | repository started at the game root | `git init` + the `.gitignore` from gf-producer |
 
 ## Vendor the factory tools
@@ -80,6 +79,23 @@ Rules:
 - Record the plugin version (or the date) of the copy in `production/waves/00-setup.md`.
 - Skills never write new loose scripts; if a command is missing, extend `tools/gf` (see gf-producer, "Tools").
 
+## Project rules and reviewer agents
+
+The plugin ships path-scoped coding rules in `templates/rules/` (tests, scenes, data, gameplay and UI code) and two read-only reviewer agents in `agents/` (`godot-specialist`, `godot-gdscript-specialist`). Copy the rules into the game repo so Claude Code loads them when it touches those paths:
+
+```bash
+PLUGIN_ROOT="<skill base dir>/../.."
+mkdir -p .claude/rules
+cp "$PLUGIN_ROOT"/templates/rules/*.md .claude/rules/
+rm -f .claude/rules/README.md
+```
+
+The agents load with the plugin. If the skills were installed without the plugin, also copy `"$PLUGIN_ROOT"/agents/*.md` to `.claude/agents/`. Same rule as the tools: if the files already exist, `diff` and ask before overwriting.
+
+## ElevenLabs (audio, image fallback, video)
+
+Audio (voice, music, SFX) is made with ElevenLabs through gf-audio; the image fallback and the rare locomotion video also go through it (gf-imagegen). Not blocking for G0 while pre-production does not need audio. Check that the official `elevenlabs` plugin is installed (`claude plugin list`) and that its MCP is signed in (`/mcp`). If not, install it following https://github.com/elevenlabs/plugin/blob/main/INSTALL.md; the browser sign-in is the user's step.
+
 ## sprite-gen
 
 Library: https://github.com/aldegad/sprite-gen (Python CLI + skill). It lives in `tools/sprite-gen` of each game, with its own venv.
@@ -106,7 +122,7 @@ $SG gen --provider codex --prompt "pixel art red apple, 32x32 pixel grid, transp
   --out /tmp/sg-codex-test.png --transparent --report /tmp/sg-codex-test.json
 ```
 
-Concept art, identity bases, scenery, video and audio stay on Runway (see gf-runway).
+The same Codex route makes concept art, identity bases, portraits, scenery, UI and marketing images (`$SG gen --provider codex`, see gf-imagegen). ElevenLabs is the paid fallback for images and the only source of video, and it makes all audio (gf-audio). No Runway MCP is needed.
 
 ## Environment gotchas
 
@@ -136,4 +152,4 @@ A throwaway project in /tmp with an Android preset (`gradle_build/use_gradle_bui
 
 ## Output
 
-`production/waves/00-setup.md` with a table item | version | status | note. Blocking items for G0: Godot, sprite-gen working with codex, Runway, and the vendored tools (`tools/gf/gf.sh --help` runs). Android and Xcode can stay pending until W7/WF, noted as an open item in STATE.md.
+`production/waves/00-setup.md` with a table item | version | status | note. Blocking items for G0: Godot, sprite-gen working with codex, and the vendored tools (`tools/gf/gf.sh --help` runs). Android and Xcode can stay pending until W7/WF, noted as an open item in STATE.md.

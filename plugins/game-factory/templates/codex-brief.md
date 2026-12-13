@@ -18,7 +18,7 @@ You are working on <game> in the current directory, an isolated copy of the proj
 ## Validation (report the exact numbers)
 - Full GUT suite total, nothing may drop.
 - Bot PASS count.
-- New GUT tests for each criterion in game/tests/test_<id>.gd.
+- New GUT tests for each criterion, named by system: game/tests/test_<system>_<scenario>.gd (never by batch or round id; see .claude/rules/test-standards.md). A test for a bug must fail before the fix.
 - Windowed captures of each visible change in game/.captures/<id>/.
 
 ## Report

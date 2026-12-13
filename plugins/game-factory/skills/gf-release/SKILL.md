@@ -15,11 +15,11 @@ Prepares the launch: store listings for Google Play and the App Store with copy 
 
 Produces: `store/` and `art/marketing/`.
 
-Works with: gf-mobile, gf-runway, gf-audio.
+Works with: gf-mobile, gf-imagegen, gf-audio.
 
 ---
 
-Owner of `store/` and `art/marketing/`. Read `gf-runway`. Publishing to the stores is a user action (account, payment, terms acceptance); the skill prepares everything and delivers the checklist.
+Owner of `store/` and `art/marketing/`. Read `gf-imagegen`. Publishing to the stores is a user action (account, payment, terms acceptance); the skill prepares everything and delivers the checklist.
 
 ## Store listing (`store/<locale>/listing.md`, one folder per language of the concept, for example `en-US`)
 
@@ -32,9 +32,9 @@ Owner of `store/` and `art/marketing/`. Read `gf-runway`. Publishing to the stor
 
 | Asset | Size | Source |
 |---|---|---|
-| Icon | 512x512 (Play), 1024x1024 (Apple), adaptive 432x432 fg/bg | `generate_image` with the protagonist base and `@style`, big face/silhouette; pixelize at 64 or 128 logical and enlarge with nearest |
+| Icon | 512x512 (Play), 1024x1024 (Apple), adaptive 432x432 fg/bg | one image through gf-imagegen (Codex) with the protagonist base and `@style` as references, big face/silhouette; pixelize at 64 or 128 logical and enlarge with nearest |
 | Feature graphic | 1024x500 | key art of the first chapter + logo |
-| Logo | not vector; pixel art in 2 sizes | `gpt-image-2` for the lettering, then pixelize and retouch |
+| Logo | not vector; pixel art in 2 sizes | Codex through gf-imagegen, or ElevenLabs `gpt-image-2` when the lettering comes out wrong, then pixelize and retouch |
 | Screenshots | per device required by the store | real gf-qa captures, enlarged with nearest, frame and short caption in the game font |
 
 Screenshots show the real game. Generated art that does not exist in the game does not go into a screenshot.
@@ -43,7 +43,7 @@ Screenshots show the real game. Generated art that does not exist in the game do
 
 1. 30 s script: hook (3 s), main mechanic, world, boss/big moment, logo + call to action.
 2. Only captures of the game running (gf-qa recording or `ffmpeg` from headless frames) and the game's static illustrations. No AI-generated video.
-3. Music: the game theme (gf-audio) or `generate_music` with a final stinger.
+3. Music: the game theme, or a trailer cut with a final stinger made by gf-audio (ElevenLabs Music).
 4. Assemble with `ffmpeg` (cuts, music, text). Export 16:9 and 9:16.
 
 ## Submission checklist (`store/checklist.md`)

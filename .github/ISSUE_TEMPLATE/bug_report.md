@@ -16,6 +16,6 @@ Wave (if any):
 OS:
 Claude Code version:
 Godot version:
-Codex CLI / Runway in use (yes/no):
+Codex CLI / ElevenLabs in use (yes/no):
 
 **Logs, screenshots, wave report excerpt**

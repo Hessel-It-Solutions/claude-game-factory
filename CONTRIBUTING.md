@@ -4,7 +4,7 @@ Thanks for wanting to help. This project grew out of one game, so the best contr
 
 ## Ways to help
 
-- **Lessons learned.** Hit a trap with Godot, Codex, Runway, sprite-gen or the emulator? Add it to `docs/lessons-learned.md`, and if a skill should prevent it, add the rule to that skill too.
+- **Lessons learned.** Hit a trap with Godot, Codex, ElevenLabs, sprite-gen or the emulator? Add it to `docs/lessons-learned.md`, and if a skill should prevent it, add the rule to that skill too.
 - **Skills.** Improve a `gf-*` skill, or propose a new one. Each skill must keep its file ownership clear and must not contradict `gf-producer`.
 - **Tools.** Fix or extend `tools/gf`, the Codex launcher, the playtest kit or the Godot scripts. Mechanical work belongs in a tool, not in a prompt.
 - **Platforms and engines.** Linux and Windows setup notes, iOS shipping experience, other engines.
