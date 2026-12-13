@@ -1,12 +1,12 @@
-# The AI stack: Claude Code, Codex and Runway
+# The AI stack: Claude Code, Codex and ElevenLabs
 
-The factory uses three AI tools, and each one has a job. Mixing up the jobs was the most expensive mistake of the first game, so this page explains who does what and why.
+The factory uses three AI tools (the first game also used Runway, retired since), and each one has a job. Mixing up the jobs was the most expensive mistake of the first game, so this page explains who does what and why.
 
 | Tool | Role | Paid with |
 |---|---|---|
 | Claude Code | Producer and director. Plans waves, talks to you, writes briefs, reviews diffs, measures results, integrates batches, runs the gates. | Claude subscription (tokens) |
 | Codex CLI | The engine. Writes Godot code and tests, generates sprite pose strips through sprite-gen, edits images, and can run long blind playtests. | ChatGPT subscription (Codex quota) |
-| Runway (MCP) | Art and audio generation: identity bases, portraits, key art, storyboard illustrations, painted rooms, music, SFX, voice, and locomotion video when a sprite needs it. | Runway credits |
+| ElevenLabs (plugin `elevenlabs`, hosted MCP) | Voice, music and SFX (gf-audio); fallback image generation and locomotion video when Codex is not enough (gf-imagegen). | ElevenLabs credits |
 | Godot 4 | The game engine. GUT for unit tests, headless scripts for bots and captures, Android export. | Free |
 
 ## Claude Code: plan, review, integrate
@@ -58,23 +58,30 @@ Every one of these happened at least once:
 
 The checklist in [`tools/codex/README.md`](../plugins/game-factory/tools/codex/README.md) exists because of this list: diff the whole batch, run the full suite on main, compare the bot against the baseline, reject tests that only read source, and look at the captures yourself.
 
-## Runway: art and audio
+## Images: Codex first, ElevenLabs as fallback
 
-Runway is connected as an MCP server (in Claude Code through claude.ai connectors or a local MCP config). The `gf-runway` skill is the manual: which model for which asset, how to keep identity with reference images, how to download results and record the cost.
+Images (identity bases that are missing, portraits, key art, scenery, storyboard, UI, marketing) and sprite strips go through Codex by default, with sprite-gen (`sprite-gen gen --provider codex` for a single image, `tools/gf/gf.sh codex jobs.json` for a batch). That runs on the ChatGPT subscription, with no credits. When Codex is not good enough for a piece, the fallback is ElevenLabs Image through the MCP (`gpt-image-2` for edits with a reference and for text, `flux-2-pro` for detail). The `gf-imagegen` skill is the manual.
 
-- Before any wave that generates art, video or audio, the producer estimates credits per item and shows you the number. Above 300 credits, or any batch of video, it waits for your approval.
-- Check the balance before and after each wave (`whoami`) and log it in `production/BUDGET.md`.
-- The hybrid model that worked: concepts, turnarounds, sprites and most storyboard frames through Codex (subscription, no credits); Runway only for identity bases, portraits, key art, painted rooms, illustrations and audio.
-- Prompts with the word "boy" in a sound effect request were blocked by moderation (it flags them as involving children). Describe the sound, not the person.
-- `list_recent` dumps very long URLs into the context. Download results with `get_task` from a small subagent instead.
-- Background removal (`remove_image_background`) is cheap and works well to cut a character out of a storyboard frame enlarged 8x. It fails on very small objects; failed calls are refunded.
-- Calling Runway from a subagent can be blocked by the permission classifier. Do not work around it: generate from the main session.
+- The approved identity base is always passed as a reference. Characters are never redrawn from a text prompt.
+- Walk and run cycles are tried as Codex strips first. Only when QA rejects the strip does the cycle go to video (`creative_generate_video` from the canvas frame), with approval, and then through the sprite-gen video pipeline.
+
+## Audio: ElevenLabs
+
+Voice, music and SFX come from ElevenLabs through gf-audio. Voices per character are fixed in `docs/07-audio-direction.md` and taken from `creative_list_voices`, never from memory.
+
+- Every generation charges credits. Price batches with `estimate_only` when the tool offers it, never call a generation again to "retry" without approval, and log the cost in `production/BUDGET.md` (one ElevenLabs line per wave).
+- Above 300 credits, or any video, the producer waits for your approval.
+- Lesson kept from the first game: prompts with the word "boy" in a sound effect request were blocked by moderation (it flags them as involving children). Describe the sound, not the person.
+
+### History: Runway in the first game
+
+David: Rise of a King made its identity bases, portraits, key art, painted rooms and audio in Runway (about 3,200 credits for pre-production and chapter 1). The factory no longer depends on it.
 
 ## Cost control rules
 
 These came from real budget overruns:
 
-1. Before every wave, show three estimates per item: Runway credits, Claude tokens, Codex tokens. After the wave, show the real numbers.
+1. Before every wave, show three estimates per item: ElevenLabs credits, Claude tokens, Codex quota. After the wave, show the real numbers.
 2. Mechanical work (registering assets, slicing sheets, building boards, moving files) goes to `tools/gf`, never to an LLM and never to a one-off script.
 3. For visual tuning (scale, color), measure and build a comparison board first, then send Codex only the parameter you chose. Scaling sprites by trial and error through Codex took five rounds and about 1.7M tokens.
 4. Do not review, draw or storyboard chapters that are not going into production now. Gate G3 can cover a pilot only.

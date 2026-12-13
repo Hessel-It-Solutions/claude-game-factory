@@ -1,7 +1,7 @@
 {
   "name": "game-factory",
-  "version": "0.1.2",
-  "description": "Make pixel-art mobile games with Claude Code as the producer, Codex CLI as the engine and Runway for art and audio. Waves, approval gates, 25 specialist skills and the tools that go with them.",
+  "version": "0.2.0",
+  "description": "Make pixel-art mobile games with Claude Code as the producer, Codex CLI as the engine for code and art, and ElevenLabs for audio. Waves, approval gates, chapter gates, 30 specialist skills, Godot reviewer agents and the tools that go with them.",
   "author": {
     "name": "Hessel IT Solutions",
     "url": "https://github.com/Hessel-It-Solutions"
@@ -14,7 +14,7 @@
     "godot",
     "pixel-art",
     "mobile",
-    "runway",
+    "elevenlabs",
     "codex",
     "sprites",
     "playtest",

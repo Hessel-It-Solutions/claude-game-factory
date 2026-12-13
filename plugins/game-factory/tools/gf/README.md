@@ -22,13 +22,18 @@ tools/gf/gf.sh budget W5 2873 2800 --cap 100 --notes "test"
 tools/gf/gf.sh state "Current wave" "W5"
 tools/gf/gf.sh check --scope pilot
 tools/gf/gf.sh context storyboard --seq seq_01_fields
+tools/gf/gf.sh review production/review/ch02 --strict
 ```
 
 `post` and `validate` use the master palette (`docs/palette.hex`) and the majority-vote logic of
-`tools/gf/pixelize.py`, which also runs on its own (see the gf-runway skill). To use another
+`tools/gf/pixelize.py`, which also runs on its own (see the gf-imagegen skill). To use another
 copy, set "pixelizer" in `gf.json`. `codex --dry-run` never
 calls Codex. `assets add`, `budget` and `state` change production files and write a `.bak`
 backup when they append to or rewrite a table. No command deletes files.
+
+`review` renders a chapter plan package (`production/review/<id>/package.md`) into one HTML
+page (`production/review/<id>.html`) with a table of contents; image paths are relative to
+the package and are embedded unless `--link`. `--strict` exits 1 when an image is missing.
 
 ## Production file contract
 

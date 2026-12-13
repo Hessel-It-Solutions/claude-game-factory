@@ -11,12 +11,12 @@ This guide takes you from nothing to the first approved gate of your own game. I
 | Python 3.11 or newer | The `gf` CLI and sprite-gen | Yes |
 | [Codex CLI](https://github.com/openai/codex) logged in with a ChatGPT plan | Writes code and generates sprite strips without spending Claude tokens | Strongly recommended |
 | [sprite-gen](https://github.com/aldegad/sprite-gen) | Pose strips and animation for sprites | Recommended (installed by `gf-setup`) |
-| Runway account with the Runway MCP connected to Claude Code | Identity art, key art, music, SFX, voice | Recommended |
+| [ElevenLabs plugin](https://github.com/elevenlabs/plugin/blob/main/INSTALL.md) signed in | Voice, music, SFX, and fallback images and video | Recommended |
 | ffmpeg | Audio conversion, GIFs, video frames | Yes |
 | Android SDK, JDK 17 and an emulator (AVD) | Builds and playtests on Android | For W7 and later |
 | Xcode | iOS builds | Only for iOS |
 
-You can start without Runway or Codex. The producer will tell you which steps need them, and pre-production up to G2 mostly needs only Claude.
+You can start without ElevenLabs or Codex. The producer will tell you which steps need them, and pre-production up to G2 mostly needs only Claude.
 
 ## 2. Install the plugin
 
@@ -47,11 +47,18 @@ The skills also work in other agents that support the Agent Skills format. Insta
 npx skills add Hessel-It-Solutions/claude-game-factory
 ```
 
-Use `-a <agent>` to pick the agent and `-s <skill>` to install only some skills. You get the skills without the plugin extras: there is no `/game-factory` command (ask in plain words, "start a new game called my_game with the game factory"), and `gf-setup` clones this repository to get the tools and templates. Subagents, parallel waves and the Runway MCP depend on what your agent supports.
+Use `-a <agent>` to pick the agent and `-s <skill>` to install only some skills. You get the skills without the plugin extras: there is no `/game-factory` command (ask in plain words, "start a new game called my_game with the game factory"), and `gf-setup` clones this repository to get the tools and templates. Subagents, parallel waves and the ElevenLabs MCP depend on what your agent supports.
 
-## 3. Connect Runway (optional but recommended)
+## 3. Connect ElevenLabs (optional but recommended)
 
-Connect Runway as an MCP server, either through the claude.ai connectors (it then shows up in Claude Code as `mcp__claude_ai_Runaway__*` tools, the connector name is spelled that way) or through your own MCP config. Ask Claude "what is my Runway balance?" to confirm it works. The producer checks the balance before and after every wave.
+Install the official plugin and sign in, following the [ElevenLabs install guide](https://github.com/elevenlabs/plugin/blob/main/INSTALL.md):
+
+```bash
+claude plugin marketplace add elevenlabs/plugin
+claude plugin install elevenlabs@elevenlabs
+```
+
+Then, inside Claude Code, run `/reload-plugins` and `/mcp` to sign in to the ElevenLabs server in your browser. Music and sound effects may use the ElevenLabs API instead of the MCP; in that case export `ELEVENLABS_API_KEY` in your shell (never commit it).
 
 ## 4. Start a game
 
@@ -77,7 +84,7 @@ The producer interviews you (a few rounds of questions about genre, platform, re
 /game-factory:game-factory next
 ```
 
-`next` plans the next wave, shows you the plan with the estimated cost (Runway credits, Claude tokens, Codex tokens), waits for your approval when it is above the threshold, runs it, consolidates and tells you what to approve. Repeat until G3, when production starts.
+`next` plans the next wave, shows you the plan with the estimated cost (ElevenLabs credits, Claude tokens, Codex quota), waits for your approval when it is above the threshold, runs it, consolidates and tells you what to approve. Repeat until G3, when production starts.
 
 ## 5. Commands
 

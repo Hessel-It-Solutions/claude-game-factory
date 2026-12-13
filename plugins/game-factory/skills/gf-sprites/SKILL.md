@@ -1,11 +1,11 @@
 ---
 name: gf-sprites
-description: "Animated pixel art sprite production with sprite-gen (github.com/aldegad/sprite-gen) + Codex + Runway. Generates pose strips through the sprite-gen codex provider (ChatGPT subscription) and locomotion videos in Runway from the character's identity base, extracts with chroma and pixel unfake, assembles the atlas, curates, exports Aseprite JSON and delivers into the Godot project. Also makes dialogue portraits and effects. Use from W5 on for characters, enemies, NPCs, bosses and effects, or when the user asks to \"animate the character\", \"make the sprite\", \"make the attack sprite\", \"redo the walk\"."
+description: "Animated pixel art sprite production with sprite-gen (github.com/aldegad/sprite-gen) + Codex, with ElevenLabs as the fallback. Generates pose strips (locomotion included) through the sprite-gen codex provider (ChatGPT subscription) from the character's identity base, uses ElevenLabs video only when a locomotion strip fails QA, extracts with chroma and pixel unfake, assembles the atlas, curates, exports Aseprite JSON and delivers into the Godot project. Also makes dialogue portraits and effects. Use from W5 on for characters, enemies, NPCs, bosses and effects, or when the user asks to \"animate the character\", \"make the sprite\", \"make the attack sprite\", \"redo the walk\"."
 ---
 
 # gf-sprites: animated characters
 
-Produces animated pixel art sprites. It generates pose strips with sprite-gen and Codex (or extracts cycles from Runway video), cleans them with chroma removal and pixel unfake, rescales them consistently, builds the atlas and delivers it to Godot. It also makes dialogue portraits and effects. Part of the [game factory](https://github.com/Hessel-It-Solutions/claude-game-factory), a set of skills that make pixel-art mobile games with Godot 4.
+Produces animated pixel art sprites. It generates pose strips with sprite-gen and Codex (or, when a locomotion strip fails, extracts cycles from an ElevenLabs video), cleans them with chroma removal and pixel unfake, rescales them consistently, builds the atlas and delivers it to Godot. It also makes dialogue portraits and effects. Part of the [game factory](https://github.com/Hessel-It-Solutions/claude-game-factory), a set of skills that make pixel-art mobile games with Godot 4.
 
 ## When to use
 
@@ -15,13 +15,13 @@ Produces animated pixel art sprites. It generates pose strips with sprite-gen an
 
 Produces: `art/characters/<chr_id>/runs/` and atlases in `game/assets/sprites/`.
 
-Works with: gf-characters, gf-runway, gf-gameplay.
+Works with: gf-characters, gf-imagegen, gf-gameplay.
 
 ---
 
 > **Detail coherence guardrail:** all content follows the same art standard; no character less detailed than the scenery, no scenery more detailed than the characters. Detail is volume (light and shadow in masses, continuous outline on actors, desaturated color from the storyboard), not loose pixels. Character and animal bases are cut out of the storyboard art; the AI only completes directions and animations, anchored on the cutout. Before delivering: a coherence board with the asset at game scale over the real scenery, next to the approved main character and the storyboard cutout. Full rule in `docs/02-art-direction.md` section 0.1.
 
-Prerequisites: G3 approved (except the art direction sprite test, marked draft), approved `art/characters/<chr_id>/base/base.png`, states in the character sheet `docs/03-characters/<chr_id>.md`, scale and palette in `docs/02-art-direction.md`. Read `gf-runway`. Variables: `SG=$SPRITE_GEN_ROOT/.venv/bin/sprite-gen`, `PY=$SPRITE_GEN_ROOT/.venv/bin/python`, `PIX=tools/gf/pixelize.py`.
+Prerequisites: G3 approved (except the art direction sprite test, marked draft), approved `art/characters/<chr_id>/base/base.png`, states in the character sheet `docs/03-characters/<chr_id>.md`, scale and palette in `docs/02-art-direction.md`. Read `gf-imagegen`. Variables: `SG=$SPRITE_GEN_ROOT/.venv/bin/sprite-gen`, `PY=$SPRITE_GEN_ROOT/.venv/bin/python`, `PIX=tools/gf/pixelize.py`.
 
 The sprite-gen docs are in `$SPRITE_GEN_ROOT/docs/` (start with `atlas-workflow.md`, `pixel-unfake.md`, `video-pipeline.md`, `run-contract.md`). When in doubt about a flag, `$SG <command> --help` wins.
 
@@ -29,12 +29,12 @@ The sprite-gen docs are in `$SPRITE_GEN_ROOT/docs/` (start with `atlas-workflow.
 
 | State | Route | Why |
 |---|---|---|
-| idle, attack, jump, hurt, death, cast, talk, interact, effects | **A: pose strip (`gen-set --provider codex`)** | short readable poses, native and stable sprite-gen route, zero Runway cost |
-| walk, run, flight, cyclic motion with cape/hair | **B: Runway video then loop** | cyclic locomotion by strip is experimental in sprite-gen |
+| idle, attack, jump, hurt, death, cast, talk, interact, effects | **A: pose strip (`gen-set --provider codex`)** | short readable poses, native and stable sprite-gen route, zero credits |
+| walk, run, flight, cyclic motion with cape/hair | **A first; B (ElevenLabs video then loop) only if motion QA fails** | cyclic locomotion by strip is experimental in sprite-gen, but video costs credits |
 
-When in doubt, start with route A (cheap); if the motion QA fails, redo with B.
+Always start with route A (no credits), locomotion included; if the motion QA fails, redo that state with B after approval.
 
-Who does what: the **identity base** comes from the approved storyboard art (cut out, see gf-characters; Runway only completes what the frame does not show); **pose strips** come from Codex via sprite-gen; the **locomotion video** comes from Runway. Route A' (strip in Runway) is the fallback when Codex fails or the quota runs out.
+Who does what: the **identity base** comes from the approved storyboard art (cut out, see gf-characters; generation only completes what the frame does not show); **pose strips**, walk and run included, come from Codex via sprite-gen; the **locomotion video** (route B) comes from ElevenLabs only when a strip fails QA. Route A' (strip in ElevenLabs Image) is the fallback when Codex fails or the quota runs out.
 
 ## Route A: pose strip
 
@@ -65,18 +65,18 @@ $SG gen-set --run-dir $RUN --provider codex --force  # regenerate (or delete raw
 - Always pass `--provider codex`: without it sprite-gen may fall back to another provider you do not have.
 - Reports in `$RUN/reports/gen-set/<state>.json` and `table.md`. A failed row = check `codex login status` and quota; if it persists, use route A'.
 - sprite-gen calls Codex internally, so it does not run inside a `codex exec` sandbox. Run `gen-set` straight from the terminal (main session).
-- Log each state in `art/_prompts/spr_<chr_id>_<state>_vN.md` with `provider: codex` (prompt = `$RUN/prompts/<state>.txt`, Runway credits: 0).
+- Log each state in `art/_prompts/spr_<chr_id>_<state>_vN.md` with `provider: codex` (prompt = `$RUN/prompts/<state>.txt`, credits: 0).
 - A new strip for an existing character starts only from the anchor of the base: copy the approved run, `prepare --chroma-key '#FF00FF'` in a temporary directory, then `gen-set --states X`.
 
-### Route A' (fallback): strip in Runway
+### Route A' (fallback): strip in ElevenLabs Image
 
 Same prepared run; for each state:
 
-1. Upload the base, the style tile and the guide `$RUN/references/layout-guides/<state>.png` with `init_upload`, `curl`, `complete_upload` (the base is uploaded once per session and the URL is reused).
-2. `generate_image` with the official character model, `referenceImages` = `@base`, `@style`, `@guide`, prompt = the content of `$RUN/prompts/<state>.txt` followed by:
+1. `creative_create_flow` once per character, then upload the base, the style tile and the guide `$RUN/references/layout-guides/<state>.png` with `creative_upload_flow_reference` (the user picks each file; the base is uploaded once per session and its node is reused).
+2. Price it with `estimate_only: true`, then `creative_edit_image` with `gpt-image-2` (or the official fallback model), `connect_from` = the `@base`, `@style` and `@guide` nodes, prompt = the content of `$RUN/prompts/<state>.txt` followed by:
    `@base is the identity reference: same character, same pixel density, same palette. @guide shows slot count and placement: draw exactly <frames> poses in one horizontal row, evenly spaced, same scale, feet on one baseline. Do not draw the guide lines, numbers or boxes. Flat solid #FF00FF background.`
    Ratio: as wide as the model accepts (21:9 or 16:9). The extractor separates poses by connected component, not by fixed slices.
-3. Download to `$RUN/raw/<state>.png`. Generate `count: 2` when the state is critical; the second goes to `$RUN/raw/<state>.takes/b.png`.
+3. Download to `$RUN/raw/<state>.png`. Use `generations_count: 2` when the state is critical (1 otherwise); the second goes to `$RUN/raw/<state>.takes/b.png`. Never call again to retry without approval (see gf-imagegen).
 4. Log in `art/_prompts/spr_<chr_id>_<state>_vN.md`.
 
 Then (A or A'):
@@ -139,12 +139,14 @@ A game that alternates top-down with side scenes reuses the `side_*` states in t
 
 ## Route B: video to loop
 
+Only after route A failed the motion QA for this state.
+
 ```bash
 V=art/characters/<chr_id>/runs/<chr_id>_video/<state>
 $SG video-canvas --still art/characters/<chr_id>/base/base.png --out $V/canvas.png --state <state> --facing right --key magenta
 ```
 
-1. Upload `$V/canvas.png` and call `generate_video` with `startFrame` = canvas. Motion-only prompt: `<character> <walking|running> in place, side view, seamless treadmill cycle, camera locked, no zoom, no cut, character stays centered, background stays flat solid magenta, keep the exact pixel art look of the first frame`. Start model `seedance-2`, shortest supported duration. **Video is expensive: it needs the producer/user approval.**
+1. `creative_create_flow`, upload `$V/canvas.png` with `creative_upload_flow_reference`, and call `creative_generate_video` with `connect_from` = the canvas node (the canvas is the first frame). Motion-only prompt: `<character> <walking|running> in place, side view, seamless treadmill cycle, camera locked, no zoom, no cut, character stays centered, background stays flat solid magenta, keep the exact pixel art look of the first frame`. Shortest supported duration, price first with `estimate_only: true`. **Video spends ElevenLabs credits: it needs the producer/user approval.**
 2. Download to `$V/clip.mp4`.
 
 ```bash
@@ -213,7 +215,7 @@ Pixelize each portrait at the portrait height from the art direction.
 
 ### Animated portrait (the dialogue "GIF")
 
-Each expression becomes two short looping animations, generated by Codex in a portrait run (Runway cost zero):
+Each expression becomes two short looping animations, generated by Codex in a portrait run (zero credits):
 
 ```bash
 P=art/characters/<chr_id>/runs/<chr_id>_portraits_v1
@@ -238,14 +240,14 @@ Route A with `prepare --subject effect`, chroma background, no character base (u
 
 ## Color variations
 
-Repeated enemies and skins: `$SG recolor-palette` and `$SG recolor --spec` generate variants without a new generation (see `docs/recolor.md` in sprite-gen). Cheaper and more consistent than asking Runway for another image.
+Repeated enemies and skins: `$SG recolor-palette` and `$SG recolor --spec` generate variants without a new generation (see `docs/recolor.md` in sprite-gen). Cheaper and more consistent than generating another image.
 
 ## Gotchas
 
 - Always `--provider codex`; always run `gen-set` from the terminal, never inside a Codex sandbox.
 - `fixed_scales` per state, measured on the raw strip; check the head height on a board. Size drift between states of 4 px or more is a regeneration.
 - Anchors: see "Anchor handling". Clean the idle frames and run `anchor --all` before every `gen-set`.
-- Cutting a base from storyboard art: do not ask any AI to redraw the character (it comes back with a small head and detail turned into noise). Cut it out (SAM background removal in gf-runway, then close holes, keep the largest component, reduce by majority color vote only when the frame scale is not the game scale). Use AI only to complete directions and animations anchored on the cutout.
+- Cutting a base from storyboard art: do not ask any AI to redraw the character (it comes back with a small head and detail turned into noise). Cut it out (segmentation cutout in gf-imagegen, then close holes, keep the largest component, reduce by majority color vote only when the frame scale is not the game scale). Use AI only to complete directions and animations anchored on the cutout.
 - A secondary character generated without its own cutout inherits the main character's colors.
 - Pose strips from Codex are not trusted until measured: Codex has handed back "done" assets that were an old capture copied from a cache folder. Check the files yourself.
 

@@ -19,11 +19,11 @@ Works with: gf-art-direction, gf-godot-core, gf-mobile.
 
 ---
 
-Inputs: GDD sections 2 (controls) and 9 (screens), screen flow board in `docs/06-storyboard/`, `docs/02-art-direction.md` (UI prompt block). Read `gf-runway`.
+Inputs: GDD sections 2 (controls) and 9 (screens), screen flow board in `docs/06-storyboard/`, `docs/02-art-direction.md` (UI prompt block). Read `gf-imagegen`.
 
 ## UI kit (art)
 
-1. `generate_image` with the official UI model (usually `gpt-image-2`, good at layout), `@style`, one grid sheet with: button normal/pressed/disabled, panel, dialogue frame, health bar (background and fill), item slot, the GDD icons. Chroma background, "flat front view, no perspective, no text".
+1. One image through gf-imagegen with the official UI route (Codex; on the fallback, `gpt-image-2`, good at layout and text), `@style` as reference, one grid sheet with: button normal/pressed/disabled, panel, dialogue frame, health bar (background and fill), item slot, the GDD icons. Chroma background, "flat front view, no perspective, no text".
 2. `$SG slice-sheet` to separate the pieces, then `pixelize.py` at the exact logical size (button 32x16, panel 48x48 etc.) with the palette.
 3. Panel and button pieces are **9-slice**: draw or adjust them so borders and corners have a fixed size (for example 6 px) and the middle is repeatable. Record the margins in `art/ui/ui_kit.md`.
 
